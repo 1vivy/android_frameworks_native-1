@@ -1054,6 +1054,14 @@ bool Layer::setDataspace(ui::Dataspace dataspace) {
 }
 
 bool Layer::setExtendedRangeBrightness(float currentBufferRatio, float desiredRatio) {
+    // SurfaceControl.java documents that HLG/PQ layers must set currentBufferRatio to 1.0f
+    // (they encode their own brightness range via metadata instead). Callers aren't required
+    // to honor that, and this is the only place with both the ratio and the dataspace.
+    const auto transfer = mDrawingState.dataspace & HAL_DATASPACE_TRANSFER_MASK;
+    if (transfer == HAL_DATASPACE_TRANSFER_ST2084 || transfer == HAL_DATASPACE_TRANSFER_HLG) {
+        currentBufferRatio = 1.f;
+    }
+
     if (mDrawingState.currentHdrSdrRatio == currentBufferRatio &&
         mDrawingState.desiredHdrSdrRatio == desiredRatio)
         return false;
