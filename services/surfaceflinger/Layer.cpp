@@ -1054,6 +1054,11 @@ bool Layer::setDataspace(ui::Dataspace dataspace) {
 }
 
 bool Layer::setExtendedRangeBrightness(float currentBufferRatio, float desiredRatio) {
+    const auto transfer = mDrawingState.dataspace & HAL_DATASPACE_TRANSFER_MASK;
+    if (transfer == HAL_DATASPACE_TRANSFER_ST2084 || transfer == HAL_DATASPACE_TRANSFER_HLG) {
+        currentBufferRatio = 1.f;
+    }
+
     if (mDrawingState.currentHdrSdrRatio == currentBufferRatio &&
         mDrawingState.desiredHdrSdrRatio == desiredRatio)
         return false;
